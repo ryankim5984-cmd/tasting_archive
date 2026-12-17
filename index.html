@@ -363,8 +363,8 @@
 <script>
 const DB_NAME='palate_archive_db', DB_VERSION=1, STORES=['tasting','recipe','food'];
 const CLOUD_TABLE='tasting_archive';
-const DEFAULT_SUPABASE_URL='https://nrxppagzqkcipwqlzrkc.supabase.co';
-const DEFAULT_SUPABASE_PUBLISHABLE_KEY='sb_publishable_WnuZczFzsOldc55KT9la3g_H7EDEJor';
+const DEFAULT_SUPABASE_URL='https://qsgjtvyxqhzzcflfzqzv.supabase.co';
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY='sb_publishable_7yTvRl4Fe4HrugxTyCb-Ww_aYcxfXQT';
 let db, currentPage='home', currentFilter='all', currentPhotos=[], editing={type:null,id:null};
 let supabaseClient=null, cloudSession=null, cloudBusy=false, autoSyncTimer=null, authMode='login', authSubscription=null, cloudSyncPending=false;
 
@@ -422,8 +422,10 @@ async function migrateLegacyValues(){
 }
 
 function getCloudConfig(){
-  const url=(localStorage.getItem('taste_supabase_url')||DEFAULT_SUPABASE_URL||'').trim();
-  const key=(localStorage.getItem('taste_supabase_key')||DEFAULT_SUPABASE_PUBLISHABLE_KEY||'').trim();
+  const savedUrl=(localStorage.getItem('taste_supabase_url')||'').trim().replace(/\/$/,'');
+  const legacyProject=savedUrl==='https://nrxppagzqkcipwqlzrkc.supabase.co';
+  const url=legacyProject?DEFAULT_SUPABASE_URL:(savedUrl||DEFAULT_SUPABASE_URL||'');
+  const key=(legacyProject?DEFAULT_SUPABASE_PUBLISHABLE_KEY:(localStorage.getItem('taste_supabase_key')||DEFAULT_SUPABASE_PUBLISHABLE_KEY||'')).trim();
   const unsafeKey=/^sb_secret_/i.test(key)||/service[_-]?role/i.test(key);
   const valid=!!(url && key && /^https:\/\/.+\.supabase\.co\/?$/.test(url) && !url.includes('PASTE_') && !key.includes('PASTE_') && !unsafeKey);
   return {url:url.replace(/\/$/,''),key,valid,unsafeKey};
