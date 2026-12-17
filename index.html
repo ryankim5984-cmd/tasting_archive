@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
 <meta name="theme-color" content="#111111" />
-<meta name="taste-archive-build" content="2026-08-31-mobile-scroll-focus-fix" />
+<meta name="taste-archive-build" content="2026-12-17-responsive" />
 <title>TASTE ARCHIVE</title>
 <style>
   :root{
@@ -17,8 +17,8 @@
     --line:#373630; --accent:#e47452; --accent-2:#f09a80; --good:#78a78f; --shadow:0 12px 30px rgba(0,0,0,.28);
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter, Pretendard, "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;overflow-x:hidden}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter, Pretendard, "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;overflow-x:clip}
   button,input,textarea,select{font:inherit}
   button{cursor:pointer}
   a{color:inherit}
@@ -88,7 +88,7 @@
   input[type="checkbox"],input[type="radio"]{width:auto;min-width:auto;flex:0 0 auto}
   textarea{min-height:100px;resize:vertical;line-height:1.6}
   input:focus,textarea:focus,select:focus,.editor:focus{border-color:var(--accent)}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto}
+  .modal{position:fixed;inset:var(--view-top) 0 auto;height:var(--view-height);background:rgba(0,0,0,.5);z-index:100;display:none;align-items:center;justify-content:center;padding:16px;overflow:hidden}
   .modal.open{display:flex}
   .modal-card{width:min(900px,100%);background:var(--bg);border:1px solid var(--line);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden}
   .modal-head{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
@@ -124,7 +124,7 @@
   .switch-line{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:15px 0;border-bottom:1px solid var(--line)}
   .switch-line:last-child{border-bottom:0}
   .small{font-size:12px;color:var(--muted)}
-  .fab{display:none}
+
 
   .cloud-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:9px 12px;font-size:12px;font-weight:800}
   .cloud-pill .dot{width:8px;height:8px;border-radius:50%;background:#8f8b82}
@@ -143,7 +143,7 @@
     .app{display:block}
 
     .sidebar{
-      position:sticky;top:0;inset:auto;width:100%;height:64px;padding:0 14px;
+      position:sticky;inset:auto;top:0;width:100%;height:64px;padding:0 14px;
       border-right:0;border-bottom:1px solid var(--line);
       display:flex;align-items:center;gap:10px;overflow:visible;
       background:var(--panel);z-index:60;
@@ -169,15 +169,16 @@
     .brand strong{font-size:18px;letter-spacing:.055em;overflow:hidden;text-overflow:ellipsis}
     .brand span{display:none}
 
-    .nav{
-      position:fixed;top:64px;left:0;bottom:0;width:min(82vw,320px);
-      padding:18px 14px calc(118px + env(safe-area-inset-bottom));
+    .drawer{
+      position:fixed;top:64px;left:0;height:calc(var(--view-height) - 64px);width:min(86vw,320px);
+      display:flex;flex-direction:column;z-index:70;
       background:var(--panel);border-right:1px solid var(--line);
-      box-shadow:18px 0 44px rgba(0,0,0,.16);
-      display:flex;flex-direction:column;gap:6px;overflow-y:auto;
-      transform:translateX(-105%);transition:transform .24s ease;z-index:70;
+      box-shadow:18px 0 44px rgba(0,0,0,.16);visibility:hidden;
+      transform:translateX(-105%);transition:transform .24s ease,visibility .24s;
     }
-    .sidebar.menu-open .nav{transform:translateX(0)}
+    .sidebar.menu-open .drawer{transform:none;visibility:visible}
+    .nav{padding:12px 14px;overflow:auto;overscroll-behavior:contain}
+    .nav>*{flex:none}
     .nav button{
       width:100%;white-space:normal;padding:13px 14px;text-align:left;
       font-size:15px;border-radius:12px;
@@ -192,12 +193,9 @@
     .mobile-menu-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
 
     .side-bottom{
-      position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));
-      width:min(calc(82vw - 28px),292px);right:auto;z-index:75;
-      display:grid;grid-template-columns:1fr 44px;gap:8px;
-      transform:translateX(calc(-105% - 14px));transition:transform .24s ease;
+      position:static;margin-top:auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+      border-top:1px solid var(--line);
     }
-    .sidebar.menu-open .side-bottom{transform:translateX(0)}
 
     .main{padding:0 16px 80px}
     .topbar{top:64px}
@@ -210,8 +208,7 @@
     .brand{min-width:0}
     .brand span{display:none}
 
-    .nav{width:min(86vw,310px)}
-    .side-bottom{width:min(calc(86vw - 28px),282px)}
+
     .main{padding-left:12px;padding-right:12px}
     .topbar{gap:8px;padding:12px 0}
     .topbar .hide-mobile{display:none}
@@ -236,7 +233,7 @@
 
     .modal{padding:0;align-items:stretch;overflow:hidden}
     .modal-card{
-      width:100%;max-width:none!important;height:100dvh;max-height:100dvh;min-height:100dvh;
+      width:100%;max-width:none!important;height:100%;max-height:100%;min-height:0;
       border-radius:0;border-left:0;border-right:0;display:flex;flex-direction:column;overflow:hidden;
     }
     /* 등록/수정 폼도 모달 높이를 그대로 이어받아 body가 실제 스크롤 영역이 되게 한다. */
@@ -246,8 +243,8 @@
     .modal-head{position:relative;top:auto;flex:0 0 auto;padding:14px 16px}
     .modal-head h2{font-size:20px}
     .modal-body{
-      flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
-      overscroll-behavior:contain;touch-action:pan-y;
+      flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;
+      overscroll-behavior:contain;
       padding:16px;padding-bottom:calc(24px + env(safe-area-inset-bottom));
     }
     .modal-foot{
@@ -273,9 +270,82 @@
     /* iOS Safari는 16px 미만의 편집 컨트롤에 포커스할 때 자동 확대할 수 있다. */
     input:not([type="checkbox"]):not([type="radio"]),textarea,select,.editor,[contenteditable="true"]{font-size:16px!important}
 
-    .fab{display:block;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;border:0;background:var(--accent);color:#fff;width:56px;height:56px;border-radius:50%;font-size:26px;box-shadow:var(--shadow)}
+
   }
-</style>
+:root{--view-height:100vh;--view-height:100dvh;--view-top:0px}
+
+  html.locked{overflow:hidden}
+  .modal-card,.modal-card>form{display:flex;flex-direction:column;min-height:0;min-width:0;max-height:100%}
+  .modal-head,.modal-foot{position:static;flex:none;flex-wrap:wrap}
+  .modal-body{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:14px}
+  .modal-card,.page{overflow-wrap:anywhere}
+  .modal-foot .btn,.section-head .btn,.cloud-pill,.cloud-actions .btn,.auth-tabs button{min-height:44px}
+  .modal-body img,.editor img{max-width:100%}
+  .modal-body pre,.editor pre{white-space:pre-wrap}
+  .btn,.icon-btn,.cloud-pill{flex-shrink:0}
+  #globalSearch{padding-left:40px;min-height:44px}
+  .search:before{pointer-events:none}
+  .dyn-row{grid-template-columns:minmax(0,1.3fr) minmax(86px,.6fr) minmax(96px,.6fr) 44px}
+  .step-row{grid-template-columns:40px minmax(0,1fr) 44px}
+  .section-head{flex-wrap:wrap}
+  .section-head>div{min-width:0;flex:1 1 150px}
+  .section-head .btn{white-space:nowrap}
+  .form-group .section-head>div{flex-basis:90px}
+  .photo button{width:40px;height:40px}
+  .tag,.chip{max-width:100%;overflow-wrap:anywhere}
+  .switch-line>div,.kv>div,.split>*,.hero>*,.grid>*{min-width:0}
+  @media(min-width:981px){
+    .sidebar,.drawer{display:flex;flex-direction:column;min-height:0}
+    .drawer{flex:1}
+    .nav{overflow:auto;overscroll-behavior:contain}
+    .side-bottom{position:static;margin-top:auto;padding-top:12px}
+  }
+  @media(max-width:980px){
+    .editor-toolbar button,.chip{min-height:42px;min-width:42px}
+    .brand strong{font-size:clamp(15px,4.6vw,18px)}
+    .modal-head{padding:10px 14px}
+    .modal-foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+    .modal-card>form{height:auto}
+    .modal-body{padding:16px}
+    .modal-body .panel{max-width:100%}
+    .nav button{min-height:44px}
+  }
+  @media(max-width:640px){
+    .modal-head{padding-top:max(10px,env(safe-area-inset-top))}
+    .cloud-pill{padding:7px 9px;font-size:12px}
+    .dyn-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}
+    .dyn-row input[name=ingName]{grid-column:1/3}
+    .dyn-row button{grid-area:1/3/3/4;align-self:center}
+    .hero-main{padding:22px}
+    .hero-actions .btn{flex:1;white-space:nowrap;padding:11px 8px}
+    .main{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+    .modal-head h2{font-size:18px}
+  }
+  .compact-height .modal{padding-block:0}
+  .compact-height .modal-head,.compact-height .modal-foot{padding-block:4px}
+  .compact-height .topbar{position:static}
+
+    html{color-scheme:light}
+    html[data-theme="dark"]{color-scheme:dark}
+    html select:not([multiple]){
+      -webkit-appearance:none;appearance:none;padding-right:26px;
+      background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+      background-position:right 14px center,right 9px center;
+      background-size:5px 5px;background-repeat:no-repeat;
+    }
+    select option{color:CanvasText;background:Canvas}
+
+    .mobile-tools{display:none}
+    @media(max-width:640px){
+      .sidebar{padding-inline:8px;gap:6px}
+      .mobile-tools{display:flex;gap:4px;margin-left:auto}
+      .mobile-tools .icon-btn{font-size:20px}
+      .mobile-tools .icon-btn:last-child{background:var(--accent);color:#fff;border:0}
+      .brand strong{font-size:clamp(13px,4.1vw,18px)}
+      .search input{padding-right:8px}
+    }
+    [data-theme="dark"] .btn.primary,[data-theme="dark"] .mobile-tools .icon-btn:last-child{color:#171717}
+  </style>
 </head>
 <body>
 <div class="app">
@@ -287,6 +357,11 @@
       <strong>TASTE ARCHIVE</strong>
       <span>나의 미각 기록</span>
     </button>
+    <div class="mobile-tools">
+      <button class="icon-btn" onclick="toggleTheme()" aria-label="밝기 전환">◐</button>
+      <button class="icon-btn" onclick="openQuickAdd()" aria-label="새 기록">＋</button>
+    </div>
+    <div class="drawer">
     <nav class="nav">
       <button type="button" data-page="home" data-nav-page="home">홈</button>
       <button type="button" data-page="tasting" data-nav-page="tasting">테이스팅</button>
@@ -301,15 +376,16 @@
       <button class="btn" onclick="openQuickAdd()">+ 새 기록</button>
       <button class="icon-btn" onclick="toggleTheme()" title="화면 전환">◐</button>
     </div>
+    </div>
   </aside>
   <button id="mobileMenuOverlay" class="mobile-menu-overlay" type="button" onclick="closeMobileMenu()" aria-label="메뉴 닫기"></button>
 
   <main class="main">
     <div class="topbar">
       <div class="search">
-        <input id="globalSearch" placeholder="검색어를 입력하세요" onkeydown="if(event.key==='Enter') runSearch()" />
+        <input id="globalSearch" type="search" aria-label="기록 검색" enterkeyhint="search" placeholder="기록 검색" onkeydown="if(event.key==='Enter'&&!event.isComposing) runSearch()" />
       </div>
-      <button id="cloudStatusBtn" class="cloud-pill hide-mobile" onclick="cloudStatusAction()" title="Supabase 클라우드"><span class="dot"></span><span id="cloudStatusText">클라우드 설정</span></button>
+      <button id="cloudStatusBtn" class="cloud-pill" onclick="cloudStatusAction()" title="Supabase 클라우드"><span class="dot"></span><span id="cloudStatusText">클라우드 설정</span></button>
       <button class="icon-btn hide-mobile" onclick="toggleTheme()" title="다크/라이트">◐</button>
       <button class="btn primary hide-mobile" onclick="openQuickAdd()">+ 새 기록</button>
     </div>
@@ -317,10 +393,10 @@
   </main>
 </div>
 
-<button class="fab" onclick="openQuickAdd()">＋</button>
+
 
 <div id="quickModal" class="modal" onclick="modalBackdrop(event,'quickModal')">
-  <div class="modal-card" style="max-width:520px">
+  <div class="modal-card" role="dialog" aria-modal="true" style="max-width:520px">
     <div class="modal-head"><h2>새 기록</h2><button class="icon-btn" onclick="closeModal('quickModal')">×</button></div>
     <div class="modal-body">
       <div class="grid" style="grid-template-columns:1fr">
@@ -332,29 +408,29 @@
   </div>
 </div>
 
-<div id="formModal" class="modal" onclick="modalBackdrop(event,'formModal')"><div id="formModalCard" class="modal-card"></div></div>
-<div id="detailModal" class="modal" onclick="modalBackdrop(event,'detailModal')"><div id="detailModalCard" class="modal-card"></div></div>
+<div id="formModal" class="modal" onclick="modalBackdrop(event,'formModal')"><div id="formModalCard" class="modal-card" role="dialog" aria-modal="true"></div></div>
+<div id="detailModal" class="modal" onclick="modalBackdrop(event,'detailModal')"><div id="detailModalCard" class="modal-card" role="dialog" aria-modal="true"></div></div>
 
 <div id="authModal" class="modal" onclick="modalBackdrop(event,'authModal')">
-  <div class="modal-card" style="max-width:520px">
+  <div class="modal-card" role="dialog" aria-modal="true" style="max-width:520px">
     <div class="modal-head"><h2>클라우드 계정</h2><button class="icon-btn" onclick="closeModal('authModal')">×</button></div>
-    <div class="modal-body">
+    <form id="cloudAuthForm" onsubmit="submitCloudAuth(event)">
+      <div class="modal-body">
       <div class="auth-tabs">
         <button id="authTabLogin" type="button" class="active" onclick="setAuthMode('login')">로그인</button>
         <button id="authTabSignup" type="button" onclick="setAuthMode('signup')">계정 만들기</button>
       </div>
-      <form id="cloudAuthForm" onsubmit="submitCloudAuth(event)">
         <div class="form-grid">
           <div class="form-group full"><label>이메일</label><input id="cloudEmail" type="email" required autocomplete="email" placeholder="email@example.com"></div>
           <div class="form-group full"><label>비밀번호</label><input id="cloudPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="6자 이상"></div>
         </div>
         <div id="authHelp" class="notice" style="margin-top:12px">Supabase 계정으로 로그인하면 이 브라우저의 기록을 클라우드와 동기화할 수 있습니다.</div>
-        <div class="modal-foot" style="margin:18px -22px -22px">
+        </div>
+        <div class="modal-foot">
           <button type="button" class="btn" onclick="closeModal('authModal')">취소</button>
           <button id="cloudAuthSubmit" class="btn primary">로그인</button>
         </div>
       </form>
-    </div>
   </div>
 </div>
 
@@ -818,6 +894,7 @@ async function runSearch(){
   const input=document.getElementById('globalSearch');
   const q=input?.value.trim()||'';
   if(!q)return;
+  input.blur();
   go('search',q);
 }
 function searchTag(tag){
@@ -836,10 +913,25 @@ async function renderSearch(page){
   page.innerHTML=`<div class="section-head"><div><div class="eyebrow">SEARCH</div><h2>“${esc(currentFilter)}” 검색 결과</h2><p>${result.length}건을 찾았습니다.</p></div></div>${result.length?`<div class="grid">${result.map(x=>recordCard(x,x._type)).join('')}</div>`:emptyBlock('검색 결과가 없습니다.')}`;
 }
 
+  // Mobile keyboards can resize only the visual viewport.
+  if (window.visualViewport) {
+    const viewport = window.visualViewport;
+    const updateViewport = () => {
+      if (Math.abs(viewport.scale - 1) > 0.01) return;
+      const root = document.documentElement;
+      root.style.setProperty('--view-height', viewport.height + 'px');
+      root.style.setProperty('--view-top', viewport.offsetTop + 'px');
+      root.classList.toggle('compact-height', viewport.height < 500);
+    };
+    viewport.addEventListener('resize', updateViewport);
+    viewport.addEventListener('scroll', updateViewport);
+    updateViewport();
+  }
+
 function syncBodyLock(){
   const menuOpen=document.getElementById('siteSidebar')?.classList.contains('menu-open');
   const modalOpen=!!document.querySelector('.modal.open');
-  document.body.style.overflow=(menuOpen||modalOpen)?'hidden':'';
+  document.documentElement.classList.toggle('locked',menuOpen||modalOpen);
 }
 function toggleMobileMenu(){
   if(window.innerWidth>980)return;
@@ -850,7 +942,10 @@ function toggleMobileMenu(){
   const open=!sidebar.classList.contains('menu-open');
   sidebar.classList.toggle('menu-open',open);
   overlay.classList.toggle('open',open);
-  if(btn)btn.setAttribute('aria-expanded',String(open));
+  if(btn){
+    btn.setAttribute('aria-expanded',String(open));
+    btn.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');
+  }
   syncBodyLock();
 }
 function closeMobileMenu(){
@@ -859,13 +954,13 @@ function closeMobileMenu(){
   const btn=sidebar?.querySelector('.mobile-menu-btn');
   sidebar?.classList.remove('menu-open');
   overlay?.classList.remove('open');
-  if(btn)btn.setAttribute('aria-expanded','false');
+  if(btn){btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-label','메뉴 열기')}
   syncBodyLock();
 }
 window.addEventListener('resize',()=>{if(window.innerWidth>980)closeMobileMenu()});
 
 function openQuickAdd(){closeMobileMenu();openModal('quickModal')}
-function openModal(id){const el=document.getElementById(id);if(!el)return;el.classList.add('open');syncBodyLock()}
+function openModal(id){const el=document.getElementById(id);if(!el)return;el.classList.add('open');const body=el.querySelector('.modal-body');if(body)body.scrollTop=0;syncBodyLock()}
 function closeModal(id){const el=document.getElementById(id);if(!el)return;el.classList.remove('open');syncBodyLock()}
 function modalBackdrop(e,id){if(e.target.id===id)closeModal(id)}
 
@@ -919,7 +1014,7 @@ async function openTastingForm(id=null){
         <div class="form-group"><label>마신 날짜</label><input name="date" type="date" value="${esc(x.date||new Date().toISOString().slice(0,10))}"></div>
         <div class="form-group full"><label>장소</label><input name="place" value="${esc(x.place||'')}"></div>
 
-        <div class="form-group full"><label>사진 — 모바일에서는 촬영 또는 앨범 선택 가능</label><input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this)"><div id="photoPreview" class="photos"></div></div>
+        <div class="form-group full"><label>사진 — 모바일에서는 촬영 또는 앨범 선택 가능</label><input type="file" accept="image/*" multiple onchange="handlePhotos(this)"><div id="photoPreview" class="photos"></div></div>
 
         <div class="form-group"><label>색</label><textarea name="color">${esc(x.color||'')}</textarea></div>
         <div class="form-group"><label>향</label><textarea name="aroma">${esc(x.aroma||'')}</textarea></div>
@@ -972,7 +1067,7 @@ async function openRecipeForm(id=null){
         <div class="form-group"><label>버전 이름</label><input name="version" value="${esc(x.version||'v1')}" placeholder="v1, v2…"></div>
         <div class="form-group full"><label>태그 — 쉼표로 구분</label><input name="tags" value="${esc((x.tags||[]).join(', '))}"></div>
 
-        <div class="form-group full"><label>완성 사진 / 조리 과정</label><input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this)"><div id="photoPreview" class="photos"></div></div>
+        <div class="form-group full"><label>완성 사진 / 조리 과정</label><input type="file" accept="image/*" multiple onchange="handlePhotos(this)"><div id="photoPreview" class="photos"></div></div>
 
         <div class="form-group full"><div class="section-head" style="margin:6px 0 8px"><div><label>재료</label></div><button type="button" class="btn" onclick="addIngredient()">+ 재료</button></div><div id="ingredientList" class="dyn-list">${(x.ingredients?.length?x.ingredients:[{name:'',amount:'',unit:'g'}]).map(ingredientRow).join('')}</div></div>
         <div class="form-group full"><div class="section-head" style="margin:6px 0 8px"><div><label>조리 순서</label></div><button type="button" class="btn" onclick="addStep()">+ 단계</button></div><div id="stepList" class="dyn-list">${(x.steps?.length?x.steps:['']).map(stepRow).join('')}</div></div>
@@ -1016,7 +1111,7 @@ async function openFoodForm(id=null){
         <div class="form-group"><label>분류 *</label><select name="category">${filters.food.filter(v=>v!=='all').map(c=>`<option ${x.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
         <div class="form-group full"><label>출처 / 책 / 장소</label><input name="source" value="${esc(x.source||'')}"></div>
         <div class="form-group full"><label>태그 — 쉼표로 구분</label><input name="tags" value="${esc((x.tags||[]).join(', '))}"></div>
-        <div class="form-group full"><label>사진</label><input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this)"><div id="photoPreview" class="photos"></div></div>
+        <div class="form-group full"><label>사진</label><input type="file" accept="image/*" multiple onchange="handlePhotos(this)"><div id="photoPreview" class="photos"></div></div>
         <div class="form-group full"><label>노트</label>
           <div class="editor-toolbar">
             <button type="button" onclick="editorCmd('bold')"><b>B</b></button>
